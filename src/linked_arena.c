@@ -22,6 +22,16 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <xhl/alloc.h>
 #include <xhl/debug.h>
 
+#ifndef LINKED_ARENA_DEFAULT_ALLOC_SIZE
+
+#ifdef __EMSCRIPTEN__ // browsers
+#define LINKED_ARENA_DEFAULT_ALLOC_SIZE (1024 * 1024 * 4)
+#else // Windows, macOS, Linux. 128mb
+#define LINKED_ARENA_DEFAULT_ALLOC_SIZE (1024 * 1024 * 128)
+#endif
+
+#endif
+
 static inline uint64_t linked_arena_align(uint64_t value, uint64_t alignment)
 {
     xassert(alignment > 0);
@@ -37,8 +47,9 @@ LinkedArena* linked_arena_create(size_t cap)
 
     if (cap == 0)
     {
-        // 128mb ADDRESS SPACE allocated, not actually paged
-        cap = (1024 * 1024 * 128);
+        // Emscripten's mmap is malloc + memset, so everthing gets paged... A conservative default is a better here
+        // Native platforms have real virtual memory and you can yolo reserve huge amounts and page on read/write
+        cap = LINKED_ARENA_DEFAULT_ALLOC_SIZE;
     }
     xassert(cap > sizeof(LinkedArena));
 

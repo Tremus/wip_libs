@@ -63,7 +63,7 @@ static void sort_char(char* a, int N)
 // https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/qsort-s?view=msvc-170
 // https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/qsort_r.3.html
 // https://en.cppreference.com/w/c/algorithm/qsort
-#if defined(__linux__)
+#if defined(__linux__) || defined(__EMSCRIPTEN__)
 struct xqsort_trampoline_ctx
 {
     int (*compare_func)(void* ctx, void const* a, void const* b);
@@ -99,8 +99,8 @@ static inline void xqsort_s(
         void*         _thunk,
         int (*_compar)(void*, const void*, const void*));
     qsort_r(base, num_elements, size_elements, ctx, compare_func);
-#elif defined(__linux__)
-    // glibc qsort_r takes the context last, both in the call and in the compare function
+#elif defined(__linux__) || defined(__EMSCRIPTEN__)
+    // glibc and musl (Emscripten) qsort_r take the context last, both in the call and in the compare function
     extern void qsort_r(
         void*         _base,
         unsigned long _nmemb,
