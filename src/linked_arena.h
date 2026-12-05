@@ -31,7 +31,13 @@ typedef struct LinkedArena
     struct LinkedArena* current; // End of the allocation stack
 
     struct LinkedArena* next;
+#if UINTPTR_MAX == 0xFFFFFFFF
+    // Keep the header 32 bytes on 32-bit targets (wasm32) too, so an empty arena's top is 32-byte aligned. Otherwise
+    // the first default-aligned alloc pads, and releasing it leaves the padding behind, moving the top of the stack
+    char _pad[16];
+#endif
 } LinkedArena;
+xstatic_assert(sizeof(LinkedArena) == 32, "LinkedArena header must keep allocations 32-byte aligned");
 
 LinkedArena* linked_arena_create(size_t min_cap);
 void*        linked_arena_make_hint(LinkedArena* arena);
